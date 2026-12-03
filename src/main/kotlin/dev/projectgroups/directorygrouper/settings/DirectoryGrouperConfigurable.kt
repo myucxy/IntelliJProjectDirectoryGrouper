@@ -14,6 +14,7 @@ import javax.swing.JPanel
 class DirectoryGrouperConfigurable : Configurable {
     private var autoGroupMenusCheckBox: JBCheckBox? = null
     private var autoLoadGitBranchesCheckBox: JBCheckBox? = null
+    private var welcomeDirectoryTabCheckBox: JBCheckBox? = null
 
     override fun getDisplayName(): String = DISPLAY_NAME
 
@@ -24,6 +25,8 @@ class DirectoryGrouperConfigurable : Configurable {
         )
         autoGroupMenusCheckBox = groupingCheckBox
         autoLoadGitBranchesCheckBox = gitBranchesCheckBox
+        val welcomeTabCheckBox = JBCheckBox(DirectoryGrouperBundle.message("settings.showWelcomeDirectoryTab"))
+        welcomeDirectoryTabCheckBox = welcomeTabCheckBox
 
         return JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
@@ -33,13 +36,17 @@ class DirectoryGrouperConfigurable : Configurable {
             add(Box.createVerticalStrut(JBUI.scale(12)))
             add(gitBranchesCheckBox.asSettingsRow())
             add(descriptionLabel("settings.autoLoadGitBranchesWhenMissing.description"))
+            add(Box.createVerticalStrut(JBUI.scale(12)))
+            add(welcomeTabCheckBox.asSettingsRow())
+            add(descriptionLabel("settings.showWelcomeDirectoryTab.description"))
         }
     }
 
     override fun isModified(): Boolean =
         autoGroupMenusCheckBox?.isSelected != DirectoryGrouperSettings.getInstance().state.autoGroupMenus ||
             autoLoadGitBranchesCheckBox?.isSelected !=
-            DirectoryGrouperSettings.getInstance().state.autoLoadGitBranchesWhenMissing
+                DirectoryGrouperSettings.getInstance().state.autoLoadGitBranchesWhenMissing ||
+            welcomeDirectoryTabCheckBox?.isSelected != DirectoryGrouperSettings.getInstance().state.showWelcomeDirectoryTab
 
     override fun apply() {
         autoGroupMenusCheckBox?.let {
@@ -48,17 +55,22 @@ class DirectoryGrouperConfigurable : Configurable {
         autoLoadGitBranchesCheckBox?.let {
             DirectoryGrouperSettings.getInstance().state.autoLoadGitBranchesWhenMissing = it.isSelected
         }
+        welcomeDirectoryTabCheckBox?.let {
+            DirectoryGrouperSettings.getInstance().state.showWelcomeDirectoryTab = it.isSelected
+        }
     }
 
     override fun reset() {
         autoGroupMenusCheckBox?.isSelected = DirectoryGrouperSettings.getInstance().state.autoGroupMenus
         autoLoadGitBranchesCheckBox?.isSelected =
             DirectoryGrouperSettings.getInstance().state.autoLoadGitBranchesWhenMissing
+        welcomeDirectoryTabCheckBox?.isSelected = DirectoryGrouperSettings.getInstance().state.showWelcomeDirectoryTab
     }
 
     override fun disposeUIResources() {
         autoGroupMenusCheckBox = null
         autoLoadGitBranchesCheckBox = null
+        welcomeDirectoryTabCheckBox = null
     }
 
     private fun JBCheckBox.asSettingsRow(): JBCheckBox = apply {

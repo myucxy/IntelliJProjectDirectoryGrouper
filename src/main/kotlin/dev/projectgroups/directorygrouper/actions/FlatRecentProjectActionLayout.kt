@@ -7,6 +7,7 @@ import dev.projectgroups.directorygrouper.domain.DirectoryGroupingEngine
 import dev.projectgroups.directorygrouper.domain.GroupedEntry
 import dev.projectgroups.directorygrouper.domain.PathKeyStrategy
 import dev.projectgroups.directorygrouper.domain.ProjectEntry
+import dev.projectgroups.directorygrouper.domain.sortedDirectoryGroups
 import java.nio.file.Path
 
 data class RecentProjectVisualSection(
@@ -33,12 +34,7 @@ class FlatRecentProjectActionLayout(
         openProjectPaths: List<Path>,
     ): FlatRecentProjectLayout {
         val groupedEntries = groupingEngine.group(entries, pathKeyStrategy, openProjectPaths)
-        val groups = groupedEntries.filterIsInstance<GroupedEntry.Group<AnAction>>()
-            .sortedWith(
-                compareByDescending<GroupedEntry.Group<AnAction>> { it.hasOpenProject }
-                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
-                    .thenBy { it.key },
-            )
+        val groups = groupedEntries.sortedDirectoryGroups()
         val otherActions = groupedEntries.filterIsInstance<GroupedEntry.Item<AnAction>>()
             .mapNotNull { it.project.payload }
         val visualSections = mutableListOf<RecentProjectVisualSection>()

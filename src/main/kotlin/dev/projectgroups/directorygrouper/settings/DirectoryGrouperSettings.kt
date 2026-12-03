@@ -23,6 +23,7 @@ class DirectoryGrouperSettings : PersistentStateComponent<DirectoryGrouperSettin
     data class State(
         var autoGroupMenus: Boolean = true,
         var autoLoadGitBranchesWhenMissing: Boolean = true,
+        var showWelcomeDirectoryTab: Boolean = true,
     )
 
     companion object {

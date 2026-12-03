@@ -14,7 +14,8 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 - 微件保留项目图标、项目名、提供方路径、项目路径和 Git 分支，并支持按这些内容搜索；Git 分支按原有样式带分支图标独立成行显示。
 - IntelliJ 未提供 Git 分支时，可在后台自动读取并缓存 `.git/HEAD`；该功能默认开启，可在插件设置中独立关闭，且不会执行 Git 命令。
 - 微件将“打开的项目”放在同一个灰色边框内，同一父目录下的项目相邻显示。更新提示和微件工具动作保留原有行为。
-- 可在 `设置 | 工具 | 项目目录分组` 中分别开关项目分组和缺失分支回读，也可从项目微件底部进入设置。
+- 欢迎页的“按目录”标签位于“项目”旁边，显示可搜索、可展开的最近项目组。双击项目或选中后按 Enter 打开。原生“项目”页也会拦截从组标题按下、在项目行抬起的误打开。
+- 可在 `设置 | 工具 | 项目目录分组` 中分别开关菜单分组、缺失分支回读和欢迎页标签。欢迎页标签默认显示，重新打开欢迎页后应用设置。
 - 关闭后恢复平台原始项目列表；遇到平台链接兼容错误时自动回退到原生列表。
 - 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。
 
@@ -25,7 +26,7 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 1. 从 [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases) 下载插件 ZIP，或执行下方构建命令，在 `build/distributions/` 中取得 ZIP。
 2. 在 IntelliJ IDEA 中打开 `设置 | 插件`，点击齿轮按钮并选择“从磁盘安装插件”，然后选择插件 ZIP。
 3. 安装后可直接打开 `文件 | 最近的项目` 或主工具栏项目微件查看分组效果。
-4. 在 `设置 | 工具 | 项目目录分组` 中配置项目分组和缺失 Git 分支回读。
+4. 在 `设置 | 工具 | 项目目录分组` 中配置项目分组、缺失 Git 分支回读和欢迎页标签。
 
 ## English
 
@@ -41,7 +42,8 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 - Project icons, names, provider paths, project paths, and Git branches remain visible and searchable. The Git branch keeps its original icon and separate detail line.
 - When IntelliJ provides no Git branch, an optional background fallback reads and caches `.git/HEAD`. It is enabled by default, can be disabled independently, and never runs a Git command.
 - The widget shows open projects in a single gray frame, with projects that share a parent directory next to each other. Update notices and widget tool actions retain their platform behavior.
-- Project grouping and missing-branch fallback can be toggled independently under `Settings | Tools | Project Directory Grouper`, with another settings entry at the bottom of the project widget.
+- The Welcome Screen's By Directory tab sits next to Projects and shows searchable, expandable groups. Double-click a project or press Enter to open it. The built-in Projects tab also guards against an accidental open when a click starts on a group and ends over a project.
+- Menu grouping, missing-branch fallback, and the Welcome Screen tab have separate switches under `Settings | Tools | Project Directory Grouper`. The tab is enabled by default, and the setting takes effect when the Welcome Screen is reopened.
 - Disabling grouping restores the platform lists; platform linkage failures automatically fall back to native behavior.
 - The plugin does not recursively scan disks or modify project files. Optional branch fallback only checks `.git` markers and `HEAD` above each project, and does not add, remove, or move Welcome Screen groups.
 
@@ -50,7 +52,7 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 1. Download the plugin ZIP from [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases), or run the build command below to create it in `build/distributions/`.
 2. In IntelliJ IDEA, open `Settings | Plugins`, click the gear button, choose `Install Plugin from Disk`, and select the plugin ZIP.
 3. Open `File | Recent Projects` or the main toolbar project widget to use the grouped project list.
-4. Configure grouping and missing Git branch fallback under `Settings | Tools | Project Directory Grouper`.
+4. Configure grouping, missing Git branch fallback, and the Welcome Screen tab under `Settings | Tools | Project Directory Grouper`.
 
 ## Feature Gallery
 
@@ -64,7 +66,7 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 
 ### 插件设置 / Plugin settings
 
-![功能示意图。插件设置有两个独立复选框，分别控制目录分组和 Git 分支回读。 Feature illustration showing separate checkboxes for grouping and Git branch fallback.](docs/images/grouping-settings.png)
+![功能示意图。三个独立复选框分别控制目录分组、Git 分支回读和欢迎页标签。 Feature illustration showing separate checkboxes for grouping, Git branch fallback, and the Welcome Screen tab.](docs/images/grouping-settings.png)
 
 ## Compatibility
 

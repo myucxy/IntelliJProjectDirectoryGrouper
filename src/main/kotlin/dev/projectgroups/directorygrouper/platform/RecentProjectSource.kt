@@ -15,13 +15,13 @@ interface RecentProjectSource {
     fun getOpenProjectPaths(): List<Path> = emptyList()
 }
 
-class IntelliJRecentProjectSource : RecentProjectSource {
+class IntelliJRecentProjectSource(private val addClearListItem: Boolean = true) : RecentProjectSource {
     private val entryMapper = RecentProjectEntryMapper()
 
     override fun getEntries(currentProject: Project?): List<ProjectEntry<AnAction>> =
         entryMapper.map(
             RecentProjectListActionProvider.getInstance()
-                .getActionsWithoutGroups(true, currentProject),
+                .getActionsWithoutGroups(addClearListItem, currentProject),
         )
 
     override fun getOpenProjectPaths(): List<Path> = ProjectManager.getInstance().openProjects.localProjectPaths()

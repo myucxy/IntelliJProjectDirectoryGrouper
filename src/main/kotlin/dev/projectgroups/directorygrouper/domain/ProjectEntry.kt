@@ -21,3 +21,10 @@ sealed interface GroupedEntry<out T> {
 
     data class Item<T>(val project: ProjectEntry<T>) : GroupedEntry<T>
 }
+
+internal fun <T> List<GroupedEntry<T>>.sortedDirectoryGroups(): List<GroupedEntry.Group<T>> =
+    filterIsInstance<GroupedEntry.Group<T>>().sortedWith(
+        compareByDescending<GroupedEntry.Group<T>> { it.hasOpenProject }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+            .thenBy { it.key },
+    )
