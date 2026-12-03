@@ -6,6 +6,7 @@ class DirectoryGroupingEngine {
     fun <T> group(
         entries: List<ProjectEntry<T>>,
         pathKeyStrategy: PathKeyStrategy,
+        openProjectPaths: List<Path> = emptyList(),
     ): List<GroupedEntry<T>> {
         val orderedEntries = entries.withIndex()
             .sortedWith(compareBy<IndexedValue<ProjectEntry<T>>> { it.value.sourceIndex }.thenBy { it.index })
@@ -23,9 +24,17 @@ class DirectoryGroupingEngine {
             parentsByKey.putIfAbsent(parent.key, parent)
         }
 
-        val groupedKeys = membersByParent
-            .filterValues { it.size >= MINIMUM_GROUP_SIZE }
-            .keys
+        val openProjectsByParent = openProjectPaths.mapNotNull { path ->
+            parentDirectory(path, pathKeyStrategy)?.let { it.key to pathKeyStrategy.key(path) }
+        }.groupBy({ it.first }, { it.second })
+        val groupedKeys = membersByParent.filter { (parentKey, members) ->
+            if (members.size >= MINIMUM_GROUP_SIZE) {
+                true
+            } else {
+                val memberKey = pathKeyStrategy.key(checkNotNull(members.single().localPath))
+                openProjectsByParent[parentKey].orEmpty().any { it != memberKey }
+            }
+        }.keys
         val groupNames = GroupNameDisambiguator(pathKeyStrategy).names(
             parentsByKey.filterKeys(groupedKeys::contains).values,
         )
@@ -42,6 +51,7 @@ class DirectoryGroupingEngine {
                             key = parentKey,
                             name = checkNotNull(groupNames[parentKey]),
                             children = checkNotNull(membersByParent[parentKey]).toList(),
+                            hasOpenProject = parentKey in openProjectsByParent,
                         ),
                     )
                 }

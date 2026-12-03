@@ -20,6 +20,7 @@ data class ProjectWidgetContent(
     val openProjectActions: List<AnAction>,
     val recentProjectEntries: List<ProjectEntry<AnAction>>,
     val branchNames: ProjectWidgetBranchNames = ProjectWidgetBranchNames.EMPTY,
+    val openProjectPaths: List<Path> = emptyList(),
 )
 
 fun interface ProjectWidgetSource {
@@ -35,14 +36,15 @@ class IntelliJProjectWidgetSource(
 ) : ProjectWidgetSource {
     override fun getContent(event: AnActionEvent): ProjectWidgetContent {
         val pathKeyStrategy = PathKeyStrategy.forCurrentHost()
-        val openProjectKeys = ProjectManager.getInstance().openProjects
+        val openProjects = ProjectManager.getInstance().openProjects
+        val openProjectKeys = openProjects
             .flatMap(::identityPaths)
             .mapNotNull { path -> path.toPathKey(pathKeyStrategy) }
             .toSet()
         val projectActions = RecentProjectListActionProvider.getInstance()
             .getActions(event.project)
             .take(MAX_PROJECT_ACTIONS)
-        val (openProjects, recentProjects) = projectActions.partition { action ->
+        val (openProjectActions, recentProjects) = projectActions.partition { action ->
             action is ReopenProjectAction &&
                 action.projectPath.toPathKey(pathKeyStrategy) in openProjectKeys
         }
@@ -53,13 +55,14 @@ class IntelliJProjectWidgetSource(
         return ProjectWidgetContent(
             updateActions = UpdatesInfoProviderManager.getInstance().getUpdateActions(),
             widgetActions = widgetActions,
-            openProjectActions = openProjects,
+            openProjectActions = openProjectActions,
             recentProjectEntries = entryMapper.map(recentProjects),
             branchNames = if (fallbackEnabled()) {
                 branchResolver.resolve(projectActions)
             } else {
                 ProjectWidgetBranchNames.EMPTY
             },
+            openProjectPaths = openProjects.localProjectPaths(),
         )
     }
 

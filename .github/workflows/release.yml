@@ -1,0 +1,54 @@
+name: Publish plugin release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+      - 'V[0-9]*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Read plugin version from tag
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ($version -cnotmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$') {
+            throw "Expected a version tag such as v0.1.1 or v0.1.1-preview.1."
+          }
+          "ORG_GRADLE_PROJECT_pluginVersion=$version" >> $env:GITHUB_ENV
+      - name: Test, build and verify plugin
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon test buildPlugin verifyPluginStructure verifyPlugin
+      - name: Publish ZIP to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:ORG_GRADLE_PROJECT_pluginVersion
+          $archive = "build/distributions/IntelliJProjectDirectoryGrouper-$version.zip"
+          if (!(Test-Path -LiteralPath $archive -PathType Leaf)) {
+            throw "Plugin ZIP missing at $archive"
+          }
+
+          $releaseOptions = @('--verify-tag', '--generate-notes')
+          if ($version.Contains('-')) {
+            $releaseOptions += '--prerelease'
+          }
+          gh release create $env:GITHUB_REF_NAME $archive @releaseOptions

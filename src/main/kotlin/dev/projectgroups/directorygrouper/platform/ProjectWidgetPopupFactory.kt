@@ -75,7 +75,7 @@ class ProjectWidgetPopupFactory {
         visualSections: List<RecentProjectVisualSection>,
         private val branchNames: ProjectWidgetBranchNames,
     ) : ListCellRenderer<PopupFactoryImpl.ActionItem> {
-        private val groupedRows = createGroupedRows(visualSections)
+        private val groups = ProjectWidgetGroups(visualSections)
 
         override fun getListCellRendererComponent(
             list: JList<out PopupFactoryImpl.ActionItem>,
@@ -147,11 +147,20 @@ class ProjectWidgetPopupFactory {
                 ).joinToString(" - ")
             }
 
-            val groupedRow = groupedRows[value.action]
-            return if (groupedRow == null) {
+            // Speed search updates the list model before the rows are rendered.
+            val model = list.model
+            fun visibleProjectAt(row: Int): AnAction? =
+                if (index >= 0 && row in 0 until model.size) {
+                    model.getElementAt(row)?.action?.takeIf { it is ProjectToolbarWidgetPresentable }
+                } else {
+                    null
+                }
+
+            val frame = groups.frameFor(value.action, visibleProjectAt(index - 1), visibleProjectAt(index + 1))
+            return if (frame == null) {
                 addSeparator(value, projectRow, background, secondaryForeground)
             } else {
-                createGroupedProjectRow(projectRow, groupedRow, list.background)
+                createGroupedProjectRow(projectRow, frame, list.background)
             }
         }
 
@@ -168,20 +177,18 @@ class ProjectWidgetPopupFactory {
 
         private fun createGroupedProjectRow(
             projectRow: JComponent,
-            groupedRow: GroupedRow,
+            frame: ProjectWidgetGroups.Frame,
             listBackground: Color,
         ): JComponent {
-            val drawBottom = groupedRow.position == GroupRowPosition.SINGLE ||
-                groupedRow.position == GroupRowPosition.LAST
             val framedRow = JPanel(BorderLayout()).apply {
                 isOpaque = true
                 background = projectRow.background
                 border = MatteBorder(
                     0,
                     JBUI.scale(FRAME_THICKNESS),
-                    if (drawBottom) JBUI.scale(FRAME_THICKNESS) else 0,
+                    if (frame.endsGroup) JBUI.scale(FRAME_THICKNESS) else 0,
                     JBUI.scale(FRAME_THICKNESS),
-                    groupedRow.color,
+                    frame.color,
                 )
                 add(projectRow, BorderLayout.CENTER)
             }
@@ -191,19 +198,15 @@ class ProjectWidgetPopupFactory {
                 border = JBUI.Borders.empty(0, FRAME_HORIZONTAL_INSET)
                 add(framedRow, BorderLayout.CENTER)
             }
-            if (groupedRow.position != GroupRowPosition.FIRST &&
-                groupedRow.position != GroupRowPosition.SINGLE
-            ) {
-                return insetRow
-            }
+            if (!frame.startsGroup) return insetRow
 
             return JPanel(BorderLayout()).apply {
                 isOpaque = true
                 background = listBackground
                 add(
                     GroupLegendPanel(
-                        title = groupedRow.title,
-                        lineColor = groupedRow.color,
+                        title = frame.title,
+                        lineColor = frame.color,
                         panelBackground = listBackground,
                     ),
                     BorderLayout.NORTH,
@@ -233,30 +236,6 @@ class ProjectWidgetPopupFactory {
                 )
                 add(projectRow, BorderLayout.CENTER)
             }
-        }
-
-        private fun createGroupedRows(
-            visualSections: List<RecentProjectVisualSection>,
-        ): IdentityHashMap<AnAction, GroupedRow> {
-            val result = IdentityHashMap<AnAction, GroupedRow>()
-            var rainbowIndex = 0
-            visualSections.forEach { section ->
-                val color = if (section.useNeutralColor) {
-                    NEUTRAL_GROUP_COLOR
-                } else {
-                    rainbowGroupColor(rainbowIndex++)
-                }
-                section.actions.forEachIndexed { index, action ->
-                    val position = when {
-                        section.actions.size == 1 -> GroupRowPosition.SINGLE
-                        index == 0 -> GroupRowPosition.FIRST
-                        index == section.actions.lastIndex -> GroupRowPosition.LAST
-                        else -> GroupRowPosition.MIDDLE
-                    }
-                    result[action] = GroupedRow(section.title, color, position)
-                }
-            }
-            return result
         }
     }
 
@@ -324,32 +303,53 @@ class ProjectWidgetPopupFactory {
         const val LEGEND_LEFT_INSET = 6
         const val LEGEND_TEXT_HORIZONTAL_PADDING = 4
         const val LEGEND_TOP_GAP = 5
+    }
+}
+
+internal class ProjectWidgetGroups(sections: List<RecentProjectVisualSection>) {
+    private val groupsByAction = IdentityHashMap<AnAction, Group>()
+
+    init {
+        sections.forEach { section ->
+            val color = if (section.useNeutralColor) NEUTRAL_GROUP_COLOR else rainbowGroupColor(section.key)
+            val group = Group(section.title, color)
+            section.actions.forEach { groupsByAction[it] = group }
+        }
+    }
+
+    fun frameFor(action: AnAction, previousAction: AnAction?, nextAction: AnAction?): Frame? {
+        val group = groupsByAction[action] ?: return null
+        return Frame(
+            title = group.title,
+            color = group.color,
+            startsGroup = groupsByAction[previousAction] !== group,
+            endsGroup = groupsByAction[nextAction] !== group,
+        )
+    }
+
+    data class Frame(
+        val title: String,
+        val color: Color,
+        val startsGroup: Boolean,
+        val endsGroup: Boolean,
+    )
+
+    private class Group(val title: String, val color: Color)
+
+    private companion object {
+        const val RAINBOW_HUE_STEP = 47
+        const val RAINBOW_HUE_COUNT = 360
 
         val NEUTRAL_GROUP_COLOR: Color = JBColor(Color(0x66707A), Color(0x9AA4AE))
 
-        fun rainbowGroupColor(index: Int): Color {
-            val hue = ((index * RAINBOW_HUE_STEP) % RAINBOW_HUE_COUNT).toFloat() / RAINBOW_HUE_COUNT
+        fun rainbowGroupColor(directoryKey: String): Color {
+            val hue = Math.floorMod(directoryKey.hashCode().toLong() * RAINBOW_HUE_STEP, RAINBOW_HUE_COUNT)
+                .toFloat() / RAINBOW_HUE_COUNT
             return JBColor(
                 Color.getHSBColor(hue, 0.72f, 0.68f),
                 Color.getHSBColor(hue, 0.55f, 0.95f),
             )
         }
-
-        const val RAINBOW_HUE_STEP = 47
-        const val RAINBOW_HUE_COUNT = 360
-    }
-
-    private data class GroupedRow(
-        val title: String,
-        val color: Color,
-        val position: GroupRowPosition,
-    )
-
-    private enum class GroupRowPosition {
-        SINGLE,
-        FIRST,
-        MIDDLE,
-        LAST,
     }
 }
 

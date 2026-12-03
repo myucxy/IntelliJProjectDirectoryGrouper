@@ -47,6 +47,29 @@ class RecentProjectActionGrouperTest {
     }
 
     @Test
+    fun `file menu sorts groups with open projects first and other last`() {
+        val paths = listOf(
+            "solo/only", "Zebra/one", "omega/one", "beta/one", "alpha/one",
+            "alpha/two", "beta/two", "omega/two", "Zebra/two",
+        )
+        val wrapper = GroupedRecentProjectsActionGroup(
+            delegate = StaticActionGroup(emptyArray()),
+            source = object : RecentProjectSource {
+                override fun getEntries(currentProject: Project?): List<ProjectEntry<AnAction>> =
+                    paths.mapIndexed { index, path -> entry(testRoot.resolve(path), index, NamedAction(path)) }
+
+                override fun getOpenProjectPaths(): List<Path> =
+                    listOf("Zebra/one", "omega/one", "solo/only").map(testRoot::resolve)
+            },
+            groupingEnabled = { true },
+        )
+
+        val actions = wrapper.getChildren(null)
+        assertEquals(listOf("omega", "Zebra", "alpha", "beta", "Other"), actions.filterIsInstance<Separator>().map { it.text })
+        assertEquals("solo/only", actions.last().templatePresentation.text)
+    }
+
+    @Test
     fun `disabled wrapper delegates without consulting the source`() {
         val nativeActions: Array<AnAction> = arrayOf(NamedAction("one"), NamedAction("two"))
         val delegate = StaticActionGroup(nativeActions)

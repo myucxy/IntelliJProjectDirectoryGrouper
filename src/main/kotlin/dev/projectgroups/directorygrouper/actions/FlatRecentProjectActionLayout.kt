@@ -7,6 +7,7 @@ import dev.projectgroups.directorygrouper.domain.DirectoryGroupingEngine
 import dev.projectgroups.directorygrouper.domain.GroupedEntry
 import dev.projectgroups.directorygrouper.domain.PathKeyStrategy
 import dev.projectgroups.directorygrouper.domain.ProjectEntry
+import java.nio.file.Path
 
 data class RecentProjectVisualSection(
     val key: String,
@@ -29,26 +30,29 @@ class FlatRecentProjectActionLayout(
     fun create(
         entries: List<ProjectEntry<AnAction>>,
         pathKeyStrategy: PathKeyStrategy,
+        openProjectPaths: List<Path>,
     ): FlatRecentProjectLayout {
+        val groupedEntries = groupingEngine.group(entries, pathKeyStrategy, openProjectPaths)
+        val groups = groupedEntries.filterIsInstance<GroupedEntry.Group<AnAction>>()
+            .sortedWith(
+                compareByDescending<GroupedEntry.Group<AnAction>> { it.hasOpenProject }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+                    .thenBy { it.key },
+            )
+        val otherActions = groupedEntries.filterIsInstance<GroupedEntry.Item<AnAction>>()
+            .mapNotNull { it.project.payload }
         val visualSections = mutableListOf<RecentProjectVisualSection>()
-        val otherActions = mutableListOf<AnAction>()
         val actions = buildList {
-            groupingEngine.group(entries, pathKeyStrategy).forEach { entry ->
-                when (entry) {
-                    is GroupedEntry.Group -> {
-                        val sectionActions = entry.children.mapNotNull(ProjectEntry<AnAction>::payload)
-                        if (sectionActions.isNotEmpty()) {
-                            add(Separator.create(entry.name))
-                            addAll(sectionActions)
-                            visualSections += RecentProjectVisualSection(
-                                key = entry.key,
-                                title = entry.name,
-                                actions = sectionActions,
-                            )
-                        }
-                    }
-
-                    is GroupedEntry.Item -> entry.project.payload?.let(otherActions::add)
+            groups.forEach { group ->
+                val sectionActions = group.children.mapNotNull(ProjectEntry<AnAction>::payload)
+                if (sectionActions.isNotEmpty()) {
+                    add(Separator.create(group.name))
+                    addAll(sectionActions)
+                    visualSections += RecentProjectVisualSection(
+                        key = group.key,
+                        title = group.name,
+                        actions = sectionActions,
+                    )
                 }
             }
 
@@ -59,7 +63,7 @@ class FlatRecentProjectActionLayout(
                 visualSections += RecentProjectVisualSection(
                     key = OTHER_SECTION_KEY,
                     title = title,
-                    actions = otherActions.toList(),
+                    actions = otherActions,
                     useNeutralColor = true,
                 )
             }

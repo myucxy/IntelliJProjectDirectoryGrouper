@@ -16,6 +16,7 @@ sealed interface GroupedEntry<out T> {
         val key: String,
         val name: String,
         val children: List<ProjectEntry<T>>,
+        val hasOpenProject: Boolean = false,
     ) : GroupedEntry<T>
 
     data class Item<T>(val project: ProjectEntry<T>) : GroupedEntry<T>

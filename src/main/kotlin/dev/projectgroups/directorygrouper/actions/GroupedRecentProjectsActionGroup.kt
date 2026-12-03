@@ -31,6 +31,7 @@ class GroupedRecentProjectsActionGroup(
             val groupedActions = actionGrouper.group(
                 entries = source.getEntries(event?.project),
                 pathKeyStrategy = PathKeyStrategy.forCurrentHost(),
+                openProjectPaths = source.getOpenProjectPaths(),
             )
             groupedActions.ifEmpty { delegate.getChildren(event) }
         } catch (error: LinkageError) {

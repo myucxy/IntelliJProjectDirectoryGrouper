@@ -52,6 +52,7 @@ class ProjectWidgetActionLayout(
             val recentProjects = recentProjectLayout.create(
                 entries = content.recentProjectEntries,
                 pathKeyStrategy = PathKeyStrategy.forCurrentHost(),
+                openProjectPaths = content.openProjectPaths,
             )
             addAll(recentProjects.actions)
             visualSections += recentProjects.visualSections

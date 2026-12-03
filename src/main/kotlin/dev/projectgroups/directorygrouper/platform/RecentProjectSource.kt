@@ -4,12 +4,15 @@ import com.intellij.ide.RecentProjectListActionProvider
 import com.intellij.ide.ReopenProjectAction
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.ProjectManager
 import dev.projectgroups.directorygrouper.domain.ProjectEntry
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
 interface RecentProjectSource {
     fun getEntries(currentProject: Project?): List<ProjectEntry<AnAction>>
+
+    fun getOpenProjectPaths(): List<Path> = emptyList()
 }
 
 class IntelliJRecentProjectSource : RecentProjectSource {
@@ -20,6 +23,12 @@ class IntelliJRecentProjectSource : RecentProjectSource {
             RecentProjectListActionProvider.getInstance()
                 .getActionsWithoutGroups(true, currentProject),
         )
+
+    override fun getOpenProjectPaths(): List<Path> = ProjectManager.getInstance().openProjects.localProjectPaths()
+}
+
+internal fun Array<Project>.localProjectPaths(): List<Path> = mapNotNull { project ->
+    (project.presentableUrl ?: project.basePath)?.toLocalPathOrNull()
 }
 
 class RecentProjectEntryMapper {
@@ -47,10 +56,10 @@ class RecentProjectEntryMapper {
             payload = action,
         )
     }
+}
 
-    private fun String.toLocalPathOrNull(): Path? = try {
-        Path.of(this)
-    } catch (_: InvalidPathException) {
-        null
-    }
+private fun String.toLocalPathOrNull(): Path? = try {
+    Path.of(this)
+} catch (_: InvalidPathException) {
+    null
 }

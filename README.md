@@ -1,16 +1,15 @@
 # IntelliJ Project Directory Grouper
 
-当前版本：`0.1.0` | 最后验证：2026-07-23
-
 ## 中文
 
 Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直接父目录整理最近项目，同时保留 IntelliJ 原有的项目动作、打开行为和欢迎页项目组。
 
 ### 当前功能
 
-- 在 `文件 | 最近的项目` 中保留原生入口，将同一父目录的项目按标题分区平铺显示，单个项目统一归入“其他”。
+- 在 `文件 | 最近的项目` 中保留原生入口，将同一父目录的项目按标题分区平铺显示。
 - 在主工具栏项目微件中，将同一父目录的项目放在一个平铺分区内，不需要进入二级菜单。
-- 微件分区使用加粗组名和连续细边框；组名嵌入顶部边框，组名与边框使用相同的主题适配彩虹色。
+- 两个入口都优先显示有已打开项目的目录组，各自按组名升序排列，“其他”始终在最近项目列表的最后。
+- 微件分区使用加粗组名和连续细边框。每个目录的颜色在重排后保持一致，搜索时组名和边框跟随可见项目。
 - 没有同目录项目的单项集中显示在中性灰色的“其他”分区。
 - 微件保留项目图标、项目名、提供方路径、项目路径和 Git 分支，并支持按这些内容搜索；Git 分支按原有样式带分支图标独立成行显示。
 - IntelliJ 未提供 Git 分支时，可在后台自动读取并缓存 `.git/HEAD`；该功能默认开启，可在插件设置中独立关闭，且不会执行 Git 命令。
@@ -21,7 +20,7 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 
 ### 安装与使用
 
-1. 发布 Release 后可从 GitHub Releases 下载插件 ZIP；也可以在源码目录执行下方的构建命令，生成 `build/distributions/IntelliJProjectDirectoryGrouper-0.1.0.zip`。
+1. 从 [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases) 下载插件 ZIP，或执行下方构建命令，在 `build/distributions/` 中取得 ZIP。
 2. 在 IntelliJ IDEA 中打开 `设置 | 插件`，点击齿轮按钮并选择“从磁盘安装插件”，然后选择插件 ZIP。
 3. 安装后可直接打开 `文件 | 最近的项目` 或主工具栏项目微件查看分组效果。
 4. 在 `设置 | 工具 | 项目目录分组` 中配置项目分组和缺失 Git 分支回读。
@@ -32,9 +31,10 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 
 ### Current Features
 
-- In `File | Recent Projects`, the native entry is preserved while projects sharing a parent directory appear in flat titled sections; single projects are collected under `Other`.
+- In `File | Recent Projects`, the native entry is preserved while projects sharing a parent directory appear in flat titled sections.
 - In the main toolbar project widget, projects sharing a parent directory appear in a flat section without a secondary menu.
-- Widget sections use bold legend labels embedded in continuous thin borders. Each parent-directory section receives a matching, theme-aware rainbow color.
+- Both entry points show directory groups with open projects first. Each set is sorted by group name, with `Other` at the end of the recent projects list.
+- Widget sections use bold labels embedded in thin borders. Each directory keeps its color when reordered, and labels and borders follow the visible projects during search.
 - Projects without a matching sibling are collected under the neutral gray `Other` section.
 - Project icons, names, provider paths, project paths, and Git branches remain visible and searchable. The Git branch keeps its original icon and separate detail line.
 - When IntelliJ provides no Git branch, an optional background fallback reads and caches `.git/HEAD`. It is enabled by default, can be disabled independently, and never runs a Git command.
@@ -45,7 +45,7 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 
 ### Installation And Usage
 
-1. Once a release is published, download its plugin ZIP from GitHub Releases. You can also run the build command below to generate `build/distributions/IntelliJProjectDirectoryGrouper-0.1.0.zip`.
+1. Download the plugin ZIP from [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases), or run the build command below to create it in `build/distributions/`.
 2. In IntelliJ IDEA, open `Settings | Plugins`, click the gear button, choose `Install Plugin from Disk`, and select the plugin ZIP.
 3. Open `File | Recent Projects` or the main toolbar project widget to use the grouped project list.
 4. Configure grouping and missing Git branch fallback under `Settings | Tools | Project Directory Grouper`.
@@ -86,6 +86,21 @@ $env:JAVA_HOME = 'C:\path\to\IntelliJ IDEA\jbr'
 
 The build targets JVM 21 bytecode. The configured Kotlin toolchain requires a local JDK 25 installation.
 
-There are currently 33 passing tests. Compilation, plugin structure validation, Plugin Verifier compatibility, sandbox installation, and safe action restoration have been checked against `IU-262.8665.258`.
+Compilation, plugin structure validation, Plugin Verifier compatibility, sandbox installation, and safe action restoration have been checked against `IU-262.8665.258`.
 
 The compatibility layer uses a small set of IntelliJ internal APIs to obtain raw recent-project actions and native project presentation data such as paths and Git branches. These calls are centralized behind native fallbacks. `verifyPlugin` requires the generated internal-API report to match an exact allowlist, so any added or changed internal usage fails verification.
+
+## GitHub 发布 / GitHub Releases
+
+在包含发布流程的提交上推送版本标签即可发布。例如 `v0.1.1` 创建正式 Release，`v0.1.1-preview.1` 创建预览版。也支持大写 `V` 前缀。
+
+Push a version tag on a commit containing the release workflow. For example, `v0.1.1` creates a regular release and `v0.1.1-preview.1` creates a prerelease. Uppercase `V` is also supported.
+
+```sh
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+GitHub Actions 从标签读取插件版本，测试并验证通过后，将 `IntelliJProjectDirectoryGrouper-<version>.zip` 上传为 Release 附件。
+
+GitHub Actions derives the plugin version from the tag and attaches `IntelliJProjectDirectoryGrouper-<version>.zip` to the release after the tests and verification pass.

@@ -15,13 +15,14 @@ import kotlin.test.assertTrue
 
 class ProjectWidgetActionLayoutTest {
     @Test
-    fun `layout shows recent project groups as flat sections and puts singletons in other`() {
+    fun `layout prioritizes a directory even when its open project is shown separately`() {
         val update = NamedAction("update")
         val command = NamedAction("settings")
         val open = NamedAction("open")
         val api = NamedAction("api")
         val solo = NamedAction("solo")
-        val web = NamedAction("web")
+        val lib = NamedAction("lib")
+        val tools = NamedAction("tools")
         val layout = ProjectWidgetActionLayout(
             openProjectsLabel = { "Open Projects" },
             otherProjectsLabel = { "Other" },
@@ -31,10 +32,12 @@ class ProjectWidgetActionLayoutTest {
                 widgetActions = listOf(command),
                 openProjectActions = listOf(open),
                 recentProjectEntries = listOf(
-                    entry("work/shop/api", 0, api),
+                    entry("work/alpha/lib", 0, lib),
                     entry("work/solo/only", 1, solo),
-                    entry("work/shop/web", 2, web),
+                    entry("work/alpha/tools", 2, tools),
+                    entry("work/shop/api", 3, api),
                 ),
+                openProjectPaths = listOf(projectPath("work/shop/web")),
             ),
         )
         val actions = layout.actions
@@ -46,24 +49,21 @@ class ProjectWidgetActionLayoutTest {
         assertSame(open, actions[4])
         assertEquals("shop", assertIs<Separator>(actions[5]).text)
         assertSame(api, actions[6])
-        assertSame(web, actions[7])
-        assertEquals("Other", assertIs<Separator>(actions[8]).text)
-        assertSame(solo, actions[9])
+        assertEquals("alpha", assertIs<Separator>(actions[7]).text)
+        assertSame(lib, actions[8])
+        assertSame(tools, actions[9])
+        assertEquals("Other", assertIs<Separator>(actions[10]).text)
+        assertSame(solo, actions[11])
 
-        assertEquals(2, layout.visualSections.size)
-        assertEquals("shop", layout.visualSections[0].title)
-        assertEquals(listOf(api, web), layout.visualSections[0].actions)
+        assertEquals(listOf("shop", "alpha", "Other"), layout.visualSections.map { it.title })
+        assertEquals(listOf(api), layout.visualSections[0].actions)
         assertFalse(layout.visualSections[0].useNeutralColor)
-        assertEquals("Other", layout.visualSections[1].title)
-        assertEquals(listOf(solo), layout.visualSections[1].actions)
-        assertTrue(layout.visualSections[1].useNeutralColor)
+        assertEquals(listOf(solo), layout.visualSections.last().actions)
+        assertTrue(layout.visualSections.last().useNeutralColor)
     }
 
     private fun entry(relativePath: String, index: Int, action: AnAction): ProjectEntry<AnAction> {
-        val path = Path.of(System.getProperty("java.io.tmpdir"))
-            .toAbsolutePath()
-            .normalize()
-            .resolve(relativePath)
+        val path = projectPath(relativePath)
         return ProjectEntry(
             stableId = path.toString(),
             displayName = action.templatePresentation.text.orEmpty(),
@@ -72,6 +72,11 @@ class ProjectWidgetActionLayoutTest {
             payload = action,
         )
     }
+
+    private fun projectPath(relativePath: String): Path = Path.of(System.getProperty("java.io.tmpdir"))
+        .toAbsolutePath()
+        .normalize()
+        .resolve(relativePath)
 
     private class NamedAction(name: String) : AnAction(name) {
         override fun actionPerformed(event: AnActionEvent) = Unit
