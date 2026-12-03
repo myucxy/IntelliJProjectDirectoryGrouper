@@ -17,7 +17,7 @@ import java.nio.file.Path
 data class ProjectWidgetContent(
     val updateActions: List<AnAction>,
     val widgetActions: List<AnAction>,
-    val openProjectActions: List<AnAction>,
+    val openProjectEntries: List<ProjectEntry<AnAction>>,
     val recentProjectEntries: List<ProjectEntry<AnAction>>,
     val branchNames: ProjectWidgetBranchNames = ProjectWidgetBranchNames.EMPTY,
     val openProjectPaths: List<Path> = emptyList(),
@@ -55,7 +55,7 @@ class IntelliJProjectWidgetSource(
         return ProjectWidgetContent(
             updateActions = UpdatesInfoProviderManager.getInstance().getUpdateActions(),
             widgetActions = widgetActions,
-            openProjectActions = openProjectActions,
+            openProjectEntries = entryMapper.map(openProjectActions),
             recentProjectEntries = entryMapper.map(recentProjects),
             branchNames = if (fallbackEnabled()) {
                 branchResolver.resolve(projectActions)

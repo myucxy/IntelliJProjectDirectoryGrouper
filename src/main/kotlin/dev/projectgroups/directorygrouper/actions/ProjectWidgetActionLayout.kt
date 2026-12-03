@@ -1,13 +1,14 @@
 package dev.projectgroups.directorygrouper.actions
 
-import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.Separator
 import dev.projectgroups.directorygrouper.DirectoryGrouperBundle
 import dev.projectgroups.directorygrouper.domain.DirectoryGroupingEngine
 import dev.projectgroups.directorygrouper.domain.PathKeyStrategy
-import dev.projectgroups.directorygrouper.platform.ProjectWidgetContent
+import dev.projectgroups.directorygrouper.domain.ProjectEntry
 import dev.projectgroups.directorygrouper.platform.ProjectWidgetBranchNames
+import dev.projectgroups.directorygrouper.platform.ProjectWidgetContent
 
 data class ProjectWidgetLayout(
     val actions: List<AnAction>,
@@ -35,6 +36,12 @@ class ProjectWidgetActionLayout(
     fun createActions(content: ProjectWidgetContent): List<AnAction> = createLayout(content).actions
 
     fun createLayout(content: ProjectWidgetContent): ProjectWidgetLayout {
+        val pathKeyStrategy = PathKeyStrategy.forCurrentHost()
+        val openProjectActions = content.openProjectEntries
+            .sortedWith(compareBy(nullsLast<String>()) { entry ->
+                entry.localPath?.let(pathKeyStrategy::normalize)?.parent?.let(pathKeyStrategy::key)
+            })
+            .mapNotNull(ProjectEntry<AnAction>::payload)
         val visualSections = mutableListOf<RecentProjectVisualSection>()
         val actions = buildList {
             if (content.updateActions.isNotEmpty()) {
@@ -44,14 +51,21 @@ class ProjectWidgetActionLayout(
 
             addAll(content.widgetActions)
 
-            if (content.openProjectActions.isNotEmpty()) {
-                add(Separator.create(openProjectsLabel()))
-                addAll(content.openProjectActions)
+            if (openProjectActions.isNotEmpty()) {
+                val title = openProjectsLabel()
+                add(Separator.create(title))
+                addAll(openProjectActions)
+                visualSections += RecentProjectVisualSection(
+                    key = "open-projects",
+                    title = title,
+                    actions = openProjectActions,
+                    useNeutralColor = true,
+                )
             }
 
             val recentProjects = recentProjectLayout.create(
                 entries = content.recentProjectEntries,
-                pathKeyStrategy = PathKeyStrategy.forCurrentHost(),
+                pathKeyStrategy = pathKeyStrategy,
                 openProjectPaths = content.openProjectPaths,
             )
             addAll(recentProjects.actions)

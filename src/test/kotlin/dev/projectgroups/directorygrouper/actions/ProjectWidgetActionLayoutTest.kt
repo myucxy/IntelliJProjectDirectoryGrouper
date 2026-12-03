@@ -30,7 +30,7 @@ class ProjectWidgetActionLayoutTest {
             ProjectWidgetContent(
                 updateActions = listOf(update),
                 widgetActions = listOf(command),
-                openProjectActions = listOf(open),
+                openProjectEntries = listOf(entry("work/shop/web", 0, open)),
                 recentProjectEntries = listOf(
                     entry("work/alpha/lib", 0, lib),
                     entry("work/solo/only", 1, solo),
@@ -55,11 +55,40 @@ class ProjectWidgetActionLayoutTest {
         assertEquals("Other", assertIs<Separator>(actions[10]).text)
         assertSame(solo, actions[11])
 
-        assertEquals(listOf("shop", "alpha", "Other"), layout.visualSections.map { it.title })
-        assertEquals(listOf(api), layout.visualSections[0].actions)
-        assertFalse(layout.visualSections[0].useNeutralColor)
+        assertEquals(listOf("Open Projects", "shop", "alpha", "Other"), layout.visualSections.map { it.title })
+        assertEquals(listOf(api), layout.visualSections[1].actions)
+        assertFalse(layout.visualSections[1].useNeutralColor)
         assertEquals(listOf(solo), layout.visualSections.last().actions)
         assertTrue(layout.visualSections.last().useNeutralColor)
+    }
+
+    @Test
+    fun `open projects with the same parent sit together inside one neutral section`() {
+        val api = NamedAction("api")
+        val docs = NamedAction("docs")
+        val web = NamedAction("web")
+        val tools = NamedAction("tools")
+        val expectedOrder = listOf(api, web, docs, tools)
+        val layout = ProjectWidgetActionLayout(openProjectsLabel = { "Open Projects" }).createLayout(
+            ProjectWidgetContent(
+                updateActions = emptyList(),
+                widgetActions = emptyList(),
+                openProjectEntries = listOf(
+                    entry("work/atlas/api", 0, api),
+                    entry("work/tools/docs", 1, docs),
+                    entry("work/atlas/temp/../web", 2, web),
+                    entry("work/tools/cli", 3, tools),
+                ),
+                recentProjectEntries = emptyList(),
+            ),
+        )
+
+        val section = layout.visualSections.single()
+        assertEquals("Open Projects", section.title)
+        assertEquals(expectedOrder, section.actions)
+        assertTrue(section.useNeutralColor)
+        assertEquals("Open Projects", assertIs<Separator>(layout.actions.first()).text)
+        assertEquals(expectedOrder, layout.actions.drop(1))
     }
 
     private fun entry(relativePath: String, index: Int, action: AnAction): ProjectEntry<AnAction> {

@@ -13,7 +13,7 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 - 没有同目录项目的单项集中显示在中性灰色的“其他”分区。
 - 微件保留项目图标、项目名、提供方路径、项目路径和 Git 分支，并支持按这些内容搜索；Git 分支按原有样式带分支图标独立成行显示。
 - IntelliJ 未提供 Git 分支时，可在后台自动读取并缓存 `.git/HEAD`；该功能默认开启，可在插件设置中独立关闭，且不会执行 Git 命令。
-- “打开的项目”、更新提示和微件工具动作继续使用平台原有分区和行为。
+- 微件将“打开的项目”放在同一个灰色边框内，同一父目录下的项目相邻显示。更新提示和微件工具动作保留原有行为。
 - 可在 `设置 | 工具 | 项目目录分组` 中分别开关项目分组和缺失分支回读，也可从项目微件底部进入设置。
 - 关闭后恢复平台原始项目列表；遇到平台链接兼容错误时自动回退到原生列表。
 - 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。
@@ -40,7 +40,7 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 - Projects without a matching sibling are collected under the neutral gray `Other` section.
 - Project icons, names, provider paths, project paths, and Git branches remain visible and searchable. The Git branch keeps its original icon and separate detail line.
 - When IntelliJ provides no Git branch, an optional background fallback reads and caches `.git/HEAD`. It is enabled by default, can be disabled independently, and never runs a Git command.
-- Open projects, update notices, and widget tool actions retain their platform sections and behavior.
+- The widget shows open projects in a single gray frame, with projects that share a parent directory next to each other. Update notices and widget tool actions retain their platform behavior.
 - Project grouping and missing-branch fallback can be toggled independently under `Settings | Tools | Project Directory Grouper`, with another settings entry at the bottom of the project widget.
 - Disabling grouping restores the platform lists; platform linkage failures automatically fall back to native behavior.
 - The plugin does not recursively scan disks or modify project files. Optional branch fallback only checks `.git` markers and `HEAD` above each project, and does not add, remove, or move Welcome Screen groups.
@@ -56,7 +56,7 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 
 ### 目录分组 / Directory grouping
 
-![功能示意图。工具栏和文件菜单按父目录分组，含已打开项目的 atlas 组排在 arcade 组之前，其他在末尾。 Feature illustration showing the toolbar and File menu with atlas first and Other last.](docs/images/directory-groups.png)
+![功能示意图。工具栏的已打开项目集中在灰色边框内，同目录的项目相邻显示。两个入口都将 atlas 组排在 arcade 组之前，其他在末尾。 Feature illustration showing open projects in one gray frame, atlas before arcade, and Other last.](docs/images/directory-groups.png)
 
 ### 组内搜索 / Search within the project picker
 
