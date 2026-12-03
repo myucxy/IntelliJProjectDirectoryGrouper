@@ -18,6 +18,8 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 - 关闭后恢复平台原始项目列表；遇到平台链接兼容错误时自动回退到原生列表。
 - 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。
 
+[查看功能示意图](#feature-gallery)
+
 ### 安装与使用
 
 1. 从 [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases) 下载插件 ZIP，或执行下方构建命令，在 `build/distributions/` 中取得 ZIP。
@@ -49,6 +51,20 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 2. In IntelliJ IDEA, open `Settings | Plugins`, click the gear button, choose `Install Plugin from Disk`, and select the plugin ZIP.
 3. Open `File | Recent Projects` or the main toolbar project widget to use the grouped project list.
 4. Configure grouping and missing Git branch fallback under `Settings | Tools | Project Directory Grouper`.
+
+## Feature Gallery
+
+### 目录分组 / Directory grouping
+
+![功能示意图。工具栏和文件菜单按父目录分组，含已打开项目的 atlas 组排在 arcade 组之前，其他在末尾。 Feature illustration showing the toolbar and File menu with atlas first and Other last.](docs/images/directory-groups.png)
+
+### 组内搜索 / Search within the project picker
+
+![功能示意图。按 Git 分支搜索后，唯一匹配的项目仍显示 atlas 组名和完整边框。 Feature illustration showing the atlas label and full border around a single search result.](docs/images/filtered-projects.png)
+
+### 插件设置 / Plugin settings
+
+![功能示意图。插件设置有两个独立复选框，分别控制目录分组和 Git 分支回读。 Feature illustration showing separate checkboxes for grouping and Git branch fallback.](docs/images/grouping-settings.png)
 
 ## Compatibility
 
@@ -85,8 +101,6 @@ $env:JAVA_HOME = 'C:\path\to\IntelliJ IDEA\jbr'
 ```
 
 The build targets JVM 21 bytecode. The configured Kotlin toolchain requires a local JDK 25 installation.
-
-Compilation, plugin structure validation, Plugin Verifier compatibility, sandbox installation, and safe action restoration have been checked against `IU-262.8665.258`.
 
 The compatibility layer uses a small set of IntelliJ internal APIs to obtain raw recent-project actions and native project presentation data such as paths and Git branches. These calls are centralized behind native fallbacks. `verifyPlugin` requires the generated internal-API report to match an exact allowlist, so any added or changed internal usage fails verification.
 
