@@ -15,8 +15,8 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 - IntelliJ 未提供 Git 分支时，可在后台自动读取并缓存 `.git/HEAD`；该功能默认开启，可在插件设置中独立关闭，且不会执行 Git 命令。
 - 微件将“打开的项目”放在同一个灰色边框内，同一父目录下的项目相邻显示。更新提示和微件工具动作保留原有行为。
 - 欢迎页的“按目录”标签位于“项目”旁边，显示可搜索、可展开的最近项目组。双击项目或选中后按 Enter 打开。原生“项目”页也会拦截从组标题按下、在项目行抬起的误打开。
-- 在“按目录”中，组标题右侧的“打开全部”会逐个在新窗口打开本组项目。按住 Ctrl（macOS 上用 ⌘）点击项目或在项目行按空格可多选，再点击“打开所选”。跨组选中时，按钮显示在列表底部。批量打开会跳过已打开的项目。
-- 主工具栏也可在组标题右侧批量打开。搜索后，“打开匹配”只打开当前组中可见的项目。按 Ctrl／⌘ 多选后，用“打开所选”打开。跨组选中时按钮在列表底部。“文件 → 最近的项目”在各目录组下提供“打开全部”，并可通过“选择并打开项目…”跨组多选。
+- 在“按目录”中，组标题右侧提供圆角胶囊样式的“打开全部”按钮，会逐个在新窗口打开本组项目。按住 Ctrl（macOS 上用 ⌘）点击项目或在项目行按空格可多选，勾选行会显示亮绿色对勾徽标，再点击亮绿色的“打开所选”按钮即可批量打开；跨组选中时，按钮显示在列表底部。批量打开会自动去重并跳过已打开的项目。
+- 主工具栏也在组标题右侧内嵌与当前分组同色的胶囊按钮，支持悬停高亮；搜索后自动切换为“打开匹配”，只打开当前组中可见的项目。按 Ctrl／⌘ 点击（或 Ctrl／⌘ + 空格）多选后，勾选行显示亮绿色对勾徽标与柔和底色，使用“打开所选”批量打开；跨组选中或标题滚出视野时按钮显示在列表底部。“文件 → 最近的项目”在各目录组下提供“打开全部”，并可通过“选择并打开项目…”弹窗跨组多选。
 - 可在 `设置 | 工具 | 项目目录分组` 中分别开关菜单分组、缺失分支回读和欢迎页标签。欢迎页标签默认显示，重新打开欢迎页后应用设置。
 - 关闭后恢复平台原始项目列表；遇到平台链接兼容错误时自动回退到原生列表。
 - 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。
@@ -45,8 +45,8 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 - When IntelliJ provides no Git branch, an optional background fallback reads and caches `.git/HEAD`. It is enabled by default, can be disabled independently, and never runs a Git command.
 - The widget shows open projects in a single gray frame, with projects that share a parent directory next to each other. Update notices and widget tool actions retain their platform behavior.
 - The Welcome Screen's By Directory tab sits next to Projects and shows searchable, expandable groups. Double-click a project or press Enter to open it. The built-in Projects tab also guards against an accidental open when a click starts on a group and ends over a project.
-- In By Directory, use Open All on a group header to open its projects in separate windows. Ctrl-click (⌘-click on macOS) or press Space on project rows to select specific projects. Open Selected appears at the bottom when the selection spans groups. Already open projects are skipped.
-- The toolbar also has group buttons. After searching, Open Matches opens the visible projects in that group. Ctrl-click or ⌘-click to select items, then use Open Selected. The button appears at the bottom for cross-group selections. In File > Recent Projects, each directory group has Open All, and Choose Projects to Open supports selection across groups.
+- In By Directory, each group header includes a compact pill button (`Open All`) to open its projects in separate windows. Ctrl-click (⌘-click on macOS) or press Space on project rows to toggle multi-select—selected items show a bright green check badge, and `Open Selected` appears on the group header (or at the bottom when selections span groups). Duplicate and already open projects are skipped automatically.
+- The toolbar project widget embeds matching group-colored pill buttons with hover feedback right on each group header. After searching, the button switches to `Open Matches` to open only the visible items in that group. Ctrl/⌘-click (or press Ctrl/⌘+Space) to select projects with bright green check badges and a subtle row tint, then click `Open Selected` (pinned to the bottom for cross-group selections or scrolled headers). In `File | Recent Projects`, each directory group includes `Open All`, and `Choose Projects to Open…` supports searchable cross-group selection.
 - Menu grouping, missing-branch fallback, and the Welcome Screen tab have separate switches under `Settings | Tools | Project Directory Grouper`. The tab is enabled by default, and the setting takes effect when the Welcome Screen is reopened.
 - Disabling grouping restores the platform lists; platform linkage failures automatically fall back to native behavior.
 - The plugin does not recursively scan disks or modify project files. Optional branch fallback only checks `.git` markers and `HEAD` above each project, and does not add, remove, or move Welcome Screen groups.
@@ -62,11 +62,15 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 
 ### 目录分组 / Directory grouping
 
-![功能示意图。工具栏的已打开项目集中在灰色边框内，同目录的项目相邻显示。两个入口都将 atlas 组排在 arcade 组之前，其他在末尾。 Feature illustration showing open projects in one gray frame, atlas before arcade, and Other last.](docs/images/directory-groups.png)
+![功能示意图。工具栏的已打开项目集中在灰色边框内，同目录的项目相邻显示；每个目录组标题右侧内嵌与组边框同色的“打开全部”胶囊按钮。“文件 → 最近的项目”也在各目录组下提供“打开全部”和跨组多选入口。 Feature illustration showing open projects in one gray frame, inline group-colored Open All pill buttons on toolbar group headers, and Open All / Choose Projects to Open entries in File > Recent Projects.](docs/images/directory-groups.png)
 
-### 组内搜索 / Search within the project picker
+### 组内搜索与匹配打开 / Search and open matches
 
-![功能示意图。按 Git 分支搜索后，唯一匹配的项目仍显示 atlas 组名和完整边框。 Feature illustration showing the atlas label and full border around a single search result.](docs/images/filtered-projects.png)
+![功能示意图。按 Git 分支搜索后，唯一匹配的项目仍显示 atlas 组名和完整边框，组标题右侧按钮自动切换为“打开匹配 (1)”。 Feature illustration showing the atlas label and full border around a single search result with the header pill switching to Open Matches (1).](docs/images/filtered-projects.png)
+
+### 批量多选与欢迎页按目录 / Batch multi-select & Welcome Screen By Directory
+
+![功能示意图。左侧展示主工具栏内按 Ctrl/⌘ 多选项目时的亮绿色勾选徽标、柔和行底色与组标题“打开所选 (2)”按钮；右侧展示欢迎页“按目录”标签跨组多选时的亮绿色勾选徽标与底部“打开所选 (2)”按钮。 Feature illustration showing toolbar multi-select with bright green check badges and Open Selected (2) on the left, and Welcome Screen By Directory cross-group selection with the bottom Open Selected (2) pill on the right.](docs/images/batch-open.png)
 
 ### 插件设置 / Plugin settings
 
