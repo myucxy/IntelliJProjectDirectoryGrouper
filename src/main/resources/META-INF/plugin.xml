@@ -18,6 +18,9 @@
         an optional background fallback reads and caches <code>.git/HEAD</code> without running a Git command.</p>
         <p>The Welcome Screen has a <b>By Directory</b> tab with searchable, expandable project groups.
         Open a project by double-clicking it or pressing Enter. The tab can be turned off independently.</p>
+        <p>Batch opening is available across all three entry points: open an entire directory group or
+        visible search matches with one click, Ctrl/&#8984;-click to select specific projects across groups,
+        or use <b>Choose Projects to Open</b> from <b>File | Recent Projects</b>. Already open projects are skipped.</p>
         <p>Configure grouping, missing-branch fallback, and the Welcome Screen tab from
         <b>Settings | Tools | Project Directory Grouper</b>, which is also available from the settings
         entry in the project widget. Disabling grouping restores the platform project lists.
@@ -32,6 +35,8 @@
         项目图标、名称、路径、提供方路径和 Git 分支仍会显示，Git 分支保留原有独立详情行。IntelliJ 未提供分支时，
         可选的后台回读功能会读取并缓存 <code>.git/HEAD</code>，不会执行 Git 命令。</p>
         <p>欢迎页上的<b>按目录</b>标签提供可搜索和展开的项目组，双击或按 Enter 打开项目。该标签可以独立关闭。</p>
+        <p>三个入口均支持批量打开：可一键打开整组或当前搜索匹配项，按住 Ctrl/&#8984; 多选后打开所选项目，
+        或在<b>文件 | 最近的项目</b>中使用<b>选择并打开项目…</b>跨组选择。已打开的项目会自动跳过。</p>
         <p>可在<b>设置 | 工具 | 项目目录分组</b>中分别配置分组、分支回读和欢迎页标签，项目微件底部也保留设置入口。
         关闭分组后恢复平台原始项目列表，不会修改欢迎页中的现有项目组。</p>
     ]]></description>
@@ -50,6 +55,7 @@
                 implementation="dev.projectgroups.directorygrouper.lifecycle.DirectoryGrouperStartupActivity"/>
         <welcomeTabFactory implementation="dev.projectgroups.directorygrouper.welcome.DirectoryGrouperWelcomeTabFactory"
                            order="after ProjectsWelcomeTab, before CustomizeWelcomeTab"/>
+        <notificationGroup id="Project Directory Grouper" displayType="BALLOON"/>
         <applicationConfigurable
                 parentId="tools"
                 id="dev.projectgroups.directory-grouper.settings"

@@ -38,12 +38,15 @@ class RecentProjectActionGrouperTest {
             pathKeyStrategy = pathStrategy,
         )
 
-        assertEquals(5, result.size)
-        assertEquals("shop", assertIs<Separator>(result[0]).text)
-        assertSame(api, result[1])
-        assertSame(web, result[2])
-        assertEquals("Other", assertIs<Separator>(result[3]).text)
-        assertSame(command, result[4])
+        assertEquals(7, result.size)
+        assertIs<ChooseProjectsToOpenAction>(result[0])
+        assertEquals("shop", assertIs<Separator>(result[1]).text)
+        assertEquals(listOf(testRoot.resolve("work/shop/api"), testRoot.resolve("work/shop/web")),
+            assertIs<OpenProjectGroupAction>(result[2]).paths)
+        assertSame(api, result[3])
+        assertSame(web, result[4])
+        assertEquals("Other", assertIs<Separator>(result[5]).text)
+        assertSame(command, result[6])
     }
 
     @Test
@@ -104,8 +107,9 @@ class RecentProjectActionGrouperTest {
         )
 
         val actions = wrapper.getChildren(null)
-        assertEquals("Other", assertIs<Separator>(actions[0]).text)
-        assertSame(action, actions[1])
+        assertIs<ChooseProjectsToOpenAction>(actions[0])
+        assertEquals("Other", assertIs<Separator>(actions[1]).text)
+        assertSame(action, actions[2])
         assertEquals(null, receivedProject)
     }
 

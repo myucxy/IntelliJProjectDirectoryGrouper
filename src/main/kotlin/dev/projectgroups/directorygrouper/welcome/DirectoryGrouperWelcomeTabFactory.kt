@@ -16,15 +16,15 @@ import com.intellij.openapi.wm.WelcomeScreenTab
 import com.intellij.openapi.wm.WelcomeTabFactory
 import com.intellij.openapi.wm.impl.welcomeScreen.TabbedWelcomeScreen.DefaultWelcomeScreenTab
 import com.intellij.ui.TreeUIHelper
-import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.concurrency.AppExecutorUtil
-import com.intellij.util.ui.JBUI
 import dev.projectgroups.directorygrouper.DirectoryGrouperBundle
 import dev.projectgroups.directorygrouper.domain.DirectoryGroupingEngine
 import dev.projectgroups.directorygrouper.domain.GroupedEntry
 import dev.projectgroups.directorygrouper.domain.PathKeyStrategy
 import dev.projectgroups.directorygrouper.platform.IntelliJRecentProjectSource
+import dev.projectgroups.directorygrouper.platform.ProjectBatchOpener
 import dev.projectgroups.directorygrouper.settings.DirectoryGrouperSettings
+import java.nio.file.Path
 import javax.swing.JComponent
 
 class DirectoryGrouperWelcomeTabFactory : WelcomeTabFactory {
@@ -59,14 +59,18 @@ private class DirectoryGrouperWelcomeTab(private val parentDisposable: Disposabl
                 override fun change() = refresh(tree)
             },
         )
+        val panel = WelcomeProjectBatchPanel(tree) { paths ->
+            ApplicationManager.getApplication().getService(ProjectBatchOpener::class.java).open(paths)
+        }
         refresh(tree)
-        return JBScrollPane(tree).apply { border = JBUI.Borders.empty() }
+        return panel
     }
 
     private fun refresh(tree: WelcomeProjectTree) {
-        ReadAction.nonBlocking<Result<List<GroupedEntry<AnAction>>>> {
+        ReadAction.nonBlocking<Result<Pair<List<GroupedEntry<AnAction>>, List<Path>>>> {
             try {
-                Result.success(groupingEngine.group(source.getEntries(null), PathKeyStrategy.forCurrentHost()))
+                val groups = groupingEngine.group(source.getEntries(null), PathKeyStrategy.forCurrentHost())
+                Result.success(groups to source.getOpenProjectPaths())
             } catch (error: LinkageError) {
                 LOG.warn("Welcome screen directory grouping is unavailable", error)
                 Result.failure(error)
@@ -74,7 +78,8 @@ private class DirectoryGrouperWelcomeTab(private val parentDisposable: Disposabl
         }.coalesceBy(this).expireWith(parentDisposable).finishOnUiThread(ModalityState.any()) { result ->
             val messageKey = if (result.isFailure) "welcome.unavailable" else "welcome.empty"
             tree.emptyText.text = DirectoryGrouperBundle.message(messageKey)
-            tree.showProjects(result.getOrNull().orEmpty())
+            val (groups, openPaths) = result.getOrDefault(emptyList<GroupedEntry<AnAction>>() to emptyList())
+            tree.showProjects(groups, openPaths)
         }.submit(AppExecutorUtil.getAppExecutorService())
     }
 

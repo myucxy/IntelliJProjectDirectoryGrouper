@@ -15,6 +15,7 @@ data class RecentProjectVisualSection(
     val title: String,
     val actions: List<AnAction>,
     val useNeutralColor: Boolean = false,
+    val projectPaths: Map<AnAction, Path> = emptyMap(),
 )
 
 data class FlatRecentProjectLayout(
@@ -35,8 +36,16 @@ class FlatRecentProjectActionLayout(
     ): FlatRecentProjectLayout {
         val groupedEntries = groupingEngine.group(entries, pathKeyStrategy, openProjectPaths)
         val groups = groupedEntries.sortedDirectoryGroups()
-        val otherActions = groupedEntries.filterIsInstance<GroupedEntry.Item<AnAction>>()
-            .mapNotNull { it.project.payload }
+        val otherEntries = groupedEntries.filterIsInstance<GroupedEntry.Item<AnAction>>().map { it.project }
+        val otherActions = otherEntries.mapNotNull(ProjectEntry<AnAction>::payload)
+        val openKeys = openProjectPaths.mapTo(mutableSetOf(), pathKeyStrategy::key)
+        fun pathsFor(projects: List<ProjectEntry<AnAction>>): Map<AnAction, Path> = buildMap {
+            projects.forEach { entry ->
+                val action = entry.payload ?: return@forEach
+                val path = entry.localPath?.let(pathKeyStrategy::normalize) ?: return@forEach
+                if (pathKeyStrategy.key(path) !in openKeys) put(action, path)
+            }
+        }
         val visualSections = mutableListOf<RecentProjectVisualSection>()
         val actions = buildList {
             groups.forEach { group ->
@@ -48,6 +57,7 @@ class FlatRecentProjectActionLayout(
                         key = group.key,
                         title = group.name,
                         actions = sectionActions,
+                        projectPaths = pathsFor(group.children),
                     )
                 }
             }
@@ -61,6 +71,7 @@ class FlatRecentProjectActionLayout(
                     title = title,
                     actions = otherActions,
                     useNeutralColor = true,
+                    projectPaths = pathsFor(otherEntries),
                 )
             }
         }
