@@ -17,18 +17,26 @@ Project Directory Grouper 是一个 IntelliJ Platform 插件，用项目的直�
 - 欢迎页的“按目录”标签位于“项目”旁边，显示可搜索、可展开的最近项目组。双击项目或选中后按 Enter 打开。原生“项目”页也会拦截从组标题按下、在项目行抬起的误打开。
 - 在“按目录”中，组标题右侧提供圆角胶囊样式的“打开全部”按钮，会逐个在新窗口打开本组项目。按住 Ctrl（macOS 上用 ⌘）点击项目或在项目行按空格可多选，勾选行会显示亮绿色对勾徽标，再点击亮绿色的“打开所选”按钮即可批量打开；跨组选中时，按钮显示在列表底部。批量打开会自动去重并跳过已打开的项目。
 - 主工具栏也在组标题右侧内嵌与当前分组同色的胶囊按钮，支持悬停高亮；搜索后自动切换为“打开匹配”，只打开当前组中可见的项目。按 Ctrl／⌘ 点击（或 Ctrl／⌘ + 空格）多选后，勾选行显示亮绿色对勾徽标与柔和底色，使用“打开所选”批量打开；跨组选中或标题滚出视野时按钮显示在列表底部。“文件 → 最近的项目”在各目录组下提供“打开全部”，并可通过“选择并打开项目…”弹窗跨组多选。
-- 可在 `设置 | 工具 | 项目目录分组` 中分别开关菜单分组、缺失分支回读和欢迎页标签。欢迎页标签默认显示，重新打开欢迎页后应用设置。
+- 可在 `设置 | 工具 | 项目目录分组` 中分别开关菜单分组、缺失分支回读、欢迎页标签和 GitHub 启动自动检查更新（支持点击「立即检查更新」和一键复制自定义插件仓库地址）。欢迎页标签默认显示，重新打开欢迎页后应用设置。
 - 关闭后恢复平台原始项目列表；遇到平台链接兼容错误时自动回退到原生列表。
-- 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。
+- 不递归扫描磁盘、不修改项目文件；可选分支回读只检查项目上级目录的 `.git` 标记和 `HEAD`，也不会新增、删除或移动欢迎页中的项目组。仅在开启「启动时自动检查 GitHub 更新」或手动点击检查时访问 GitHub Releases API（遵循 IDE 代理设置）。
 
 [查看功能示意图](#feature-gallery)
 
-### 安装与使用
+### 安装与自动更新
 
+#### 方式一：自定义插件仓库（推荐，支持 IDE 原生自动检测与一键更新）
+1. 在 IntelliJ IDEA（或 PyCharm / GoLand / DataGrip / Rider / RustRover 等 JetBrains IDE）中打开 `设置 | 插件`。
+2. 点击右上角齿轮按钮，选择 **管理插件仓库…**，添加以下地址：
+   ```text
+   https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases/latest/download/updatePlugins.xml
+   ```
+3. 在 Marketplace 标签搜索 **Project Directory Grouper** 即可安装；后续发版后 IDE 会自动提醒并支持一键更新。
+
+#### 方式二：手动从磁盘安装 ZIP
 1. 从 [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases) 下载插件 ZIP，或执行下方构建命令，在 `build/distributions/` 中取得 ZIP。
 2. 在 IntelliJ IDEA 中打开 `设置 | 插件`，点击齿轮按钮并选择“从磁盘安装插件”，然后选择插件 ZIP。
-3. 安装后可直接打开 `文件 | 最近的项目` 或主工具栏项目微件查看分组效果。
-4. 在 `设置 | 工具 | 项目目录分组` 中配置项目分组、缺失 Git 分支回读和欢迎页标签。
+3. 安装后可直接打开 `文件 | 最近的项目` 或主工具栏项目微件查看分组效果，也可在 `设置 | 工具 | 项目目录分组` 中配置各项开关与 GitHub 更新检查。
 
 ## English
 
@@ -47,16 +55,24 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 - The Welcome Screen's By Directory tab sits next to Projects and shows searchable, expandable groups. Double-click a project or press Enter to open it. The built-in Projects tab also guards against an accidental open when a click starts on a group and ends over a project.
 - In By Directory, each group header includes a compact pill button (`Open All`) to open its projects in separate windows. Ctrl-click (⌘-click on macOS) or press Space on project rows to toggle multi-select—selected items show a bright green check badge, and `Open Selected` appears on the group header (or at the bottom when selections span groups). Duplicate and already open projects are skipped automatically.
 - The toolbar project widget embeds matching group-colored pill buttons with hover feedback right on each group header. After searching, the button switches to `Open Matches` to open only the visible items in that group. Ctrl/⌘-click (or press Ctrl/⌘+Space) to select projects with bright green check badges and a subtle row tint, then click `Open Selected` (pinned to the bottom for cross-group selections or scrolled headers). In `File | Recent Projects`, each directory group includes `Open All`, and `Choose Projects to Open…` supports searchable cross-group selection.
-- Menu grouping, missing-branch fallback, and the Welcome Screen tab have separate switches under `Settings | Tools | Project Directory Grouper`. The tab is enabled by default, and the setting takes effect when the Welcome Screen is reopened.
+- Menu grouping, missing-branch fallback, the Welcome Screen tab, and automatic GitHub update checks have separate switches under `Settings | Tools | Project Directory Grouper` (which also offers a manual `Check for Updates Now` button and one-click copy of the custom plugin repository URL). The Welcome Screen tab is enabled by default, and changing it takes effect when the Welcome Screen is reopened.
 - Disabling grouping restores the platform lists; platform linkage failures automatically fall back to native behavior.
-- The plugin does not recursively scan disks or modify project files. Optional branch fallback only checks `.git` markers and `HEAD` above each project, and does not add, remove, or move Welcome Screen groups.
+- The plugin does not recursively scan disks or modify project files. Optional branch fallback only checks `.git` markers and `HEAD` above each project, and does not add, remove, or move Welcome Screen groups. Network access is limited to the optional GitHub Releases update check (respecting IDE proxy settings).
 
-### Installation And Usage
+### Installation And Auto-Updates
 
+#### Option 1: Custom Plugin Repository (Recommended — Native IDE Auto-Updates)
+1. In IntelliJ IDEA (or other JetBrains IDEs), open `Settings | Plugins`.
+2. Click the gear icon, choose `Manage Plugin Repositories...`, and add:
+   ```text
+   https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases/latest/download/updatePlugins.xml
+   ```
+3. Search for **Project Directory Grouper** in the Marketplace tab to install. Future releases are detected and updated natively inside the IDE.
+
+#### Option 2: Manual Install from Disk
 1. Download the plugin ZIP from [GitHub Releases](https://github.com/myucxy/IntelliJProjectDirectoryGrouper/releases), or run the build command below to create it in `build/distributions/`.
 2. In IntelliJ IDEA, open `Settings | Plugins`, click the gear button, choose `Install Plugin from Disk`, and select the plugin ZIP.
-3. Open `File | Recent Projects` or the main toolbar project widget to use the grouped project list.
-4. Configure grouping, missing Git branch fallback, and the Welcome Screen tab under `Settings | Tools | Project Directory Grouper`.
+3. Open `File | Recent Projects` or the main toolbar project widget to use the grouped project list, and configure options or update checks under `Settings | Tools | Project Directory Grouper`.
 
 ## Feature Gallery
 
@@ -83,8 +99,8 @@ Project Directory Grouper organizes recent IntelliJ Platform projects by their d
 | Plugin ID | `dev.projectgroups.directory-grouper` |
 | Language | Kotlin |
 | Platform dependency | `com.intellij.modules.platform` |
-| Supported builds | `242` through `262.*` |
-| Verified target | IntelliJ IDEA Ultimate `IU-262.8665.258` |
+| Supported builds | `242` through `263.*` |
+| Verified target | IntelliJ IDEA Ultimate `IU-263.9005.84` |
 
 ## Documentation
 

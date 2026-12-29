@@ -36,19 +36,73 @@ jobs:
       - name: Test, build and verify plugin
         shell: pwsh
         run: .\gradlew.bat --no-daemon test buildPlugin verifyPluginStructure verifyPlugin
-      - name: Publish ZIP to GitHub Releases
+      - name: Generate updatePlugins.xml for Custom Plugin Repository
+        shell: pwsh
+        run: |
+          $version = $env:ORG_GRADLE_PROJECT_pluginVersion
+          $tag = $env:GITHUB_REF_NAME
+          $repo = "${{ github.repository }}"
+          $patchedXmlPath = "build/tmp/patchPluginXml/plugin.xml"
+          if (!(Test-Path -LiteralPath $patchedXmlPath -PathType Leaf)) {
+            throw "Patched plugin.xml missing at $patchedXmlPath"
+          }
+          [xml]$descriptor = Get-Content -LiteralPath $patchedXmlPath -Raw -Encoding UTF8
+          $pluginId = $descriptor.SelectSingleNode('/idea-plugin/id').InnerText.Trim()
+          $pluginName = $descriptor.SelectSingleNode('/idea-plugin/name').InnerText.Trim()
+          $ideaVersionNode = $descriptor.SelectSingleNode('/idea-plugin/idea-version')
+          $sinceBuild = $ideaVersionNode.GetAttribute('since-build')
+          $untilBuild = $ideaVersionNode.GetAttribute('until-build')
+          $description = $descriptor.SelectSingleNode('/idea-plugin/description').InnerText.Trim()
+          if (!$pluginId -or !$pluginName -or !$sinceBuild -or !$description) {
+            throw "Patched plugin.xml is missing required metadata (id=$pluginId, name=$pluginName, since=$sinceBuild)"
+          }
+          $downloadUrl = "https://github.com/$repo/releases/download/$tag/IntelliJProjectDirectoryGrouper-$version.zip"
+
+          $settings = [System.Xml.XmlWriterSettings]::new()
+          $settings.Indent = $true
+          $settings.Encoding = [System.Text.UTF8Encoding]::new($false)
+          $updateXmlPath = "build/distributions/updatePlugins.xml"
+          $writer = [System.Xml.XmlWriter]::Create($updateXmlPath, $settings)
+          try {
+            $writer.WriteStartDocument()
+            $writer.WriteStartElement("plugins")
+            $writer.WriteStartElement("plugin")
+            $writer.WriteAttributeString("id", $pluginId)
+            $writer.WriteAttributeString("url", $downloadUrl)
+            $writer.WriteAttributeString("version", $version)
+            $writer.WriteStartElement("idea-version")
+            $writer.WriteAttributeString("since-build", $sinceBuild)
+            if ($untilBuild) {
+              $writer.WriteAttributeString("until-build", $untilBuild)
+            }
+            $writer.WriteEndElement()
+            $writer.WriteElementString("name", $pluginName)
+            $writer.WriteStartElement("description")
+            $writer.WriteCData($description)
+            $writer.WriteEndElement()
+            $writer.WriteEndElement()
+            $writer.WriteEndElement()
+            $writer.WriteEndDocument()
+          } finally {
+            $writer.Close()
+          }
+      - name: Publish ZIP and updatePlugins.xml to GitHub Releases
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = $env:ORG_GRADLE_PROJECT_pluginVersion
           $archive = "build/distributions/IntelliJProjectDirectoryGrouper-$version.zip"
+          $updateXml = "build/distributions/updatePlugins.xml"
           if (!(Test-Path -LiteralPath $archive -PathType Leaf)) {
             throw "Plugin ZIP missing at $archive"
+          }
+          if (!(Test-Path -LiteralPath $updateXml -PathType Leaf)) {
+            throw "Custom repository descriptor missing at $updateXml"
           }
 
           $releaseOptions = @('--verify-tag', '--generate-notes')
           if ($version.Contains('-')) {
             $releaseOptions += '--prerelease'
           }
-          gh release create $env:GITHUB_REF_NAME $archive @releaseOptions
+          gh release create $env:GITHUB_REF_NAME $archive $updateXml @releaseOptions

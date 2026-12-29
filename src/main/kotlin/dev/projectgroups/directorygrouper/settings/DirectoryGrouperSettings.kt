@@ -24,6 +24,9 @@ class DirectoryGrouperSettings : PersistentStateComponent<DirectoryGrouperSettin
         var autoGroupMenus: Boolean = true,
         var autoLoadGitBranchesWhenMissing: Boolean = true,
         var showWelcomeDirectoryTab: Boolean = true,
+        var autoCheckGitHubUpdates: Boolean = true,
+        var lastUpdateCheckEpochMillis: Long = 0L,
+        var ignoredUpdateVersion: String = "",
     )
 
     companion object {

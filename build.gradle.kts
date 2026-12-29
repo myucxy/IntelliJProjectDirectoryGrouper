@@ -60,7 +60,7 @@ intellijPlatform {
 
         ideaVersion {
             sinceBuild = "242"
-            untilBuild = "262.*"
+            untilBuild = "263.*"
         }
 
         vendor {

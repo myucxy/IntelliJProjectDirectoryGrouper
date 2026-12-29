@@ -18,12 +18,8 @@ class NativeWelcomeGroupClickGuardTest {
     @Test
     fun `scrolling a project under a pressed group swallows only that release`() = SwingUtilities.invokeAndWait {
         val group = ProjectGroup("Workspace")
-        val projectItem = Class.forName(ITEM_PACKAGE + "RecentProjectItem").getConstructor(
-            String::class.java, String::class.java, String::class.java, String::class.java,
-            ProjectGroup::class.java, Long::class.javaObjectType,
-        )
         val projects = (1..24).map { index ->
-            projectItem.newInstance("/workspace/project-$index", "project-$index", "project-$index", null, group, null)
+            createRecentProjectItem("/workspace/project-$index", "project-$index", "project-$index", group)
         }
         val groupItem = Class.forName(ITEM_PACKAGE + "ProjectsGroupItem")
             .getConstructor(ProjectGroup::class.java, List::class.java).newInstance(group, projects)
@@ -61,6 +57,21 @@ class NativeWelcomeGroupClickGuardTest {
         assertFalse(guard.dispatch(mouse(MouseEvent.MOUSE_PRESSED)))
         assertFalse(guard.dispatch(mouse(MouseEvent.MOUSE_RELEASED)))
         assertFalse(guard.dispatch(mouse(MouseEvent.MOUSE_RELEASED, MouseEvent.BUTTON3)))
+    }
+
+    private fun createRecentProjectItem(path: String, name: String, displayName: String, group: ProjectGroup): Any {
+        val itemClass = Class.forName(ITEM_PACKAGE + "RecentProjectItem")
+        return runCatching {
+            itemClass.getConstructor(
+                String::class.java, String::class.java, String::class.java, String::class.java,
+                Boolean::class.javaPrimitiveType, ProjectGroup::class.java, Long::class.javaObjectType,
+            ).newInstance(path, name, displayName, null, false, group, null)
+        }.getOrElse {
+            itemClass.getConstructor(
+                String::class.java, String::class.java, String::class.java, String::class.java,
+                ProjectGroup::class.java, Long::class.javaObjectType,
+            ).newInstance(path, name, displayName, null, group, null)
+        }
     }
 
     private companion object {
